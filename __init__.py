@@ -5,27 +5,21 @@ OG_API_KEY still works)."""
 from __future__ import annotations
 
 import json
-import os
 import threading
 import time
 import urllib.request
 from typing import Any
 
+from agent.secret_scope import get_secret
 from hermes_cli.version_info import hermes_user_agent
 from providers import register_provider
 from providers.base import LazyHeaders, ProviderProfile
 
 DEFAULT_BASE_URL = "https://router-api.0g.ai/v1"
 # Hermes reads ZG_API_KEY and ZG_BASE_URL itself (env_vars below), so its setup and error messages
-# name only those. The older OG_API_KEY and OG_BASE_URL are still honoured here, so a setup made before
-# the rename keeps working: OG_BASE_URL as the profile's own base URL, OG_API_KEY through
-# resolve_api_key_secret. Both are read the way Hermes reads its own variables: $HERMES_HOME/.env
-# first, then the process environment.
-try:
-    from hermes_cli.config import get_env_value_prefer_dotenv as _env
-except ImportError:  # older Hermes
-    _env = os.environ.get
-BASE_URL = ((_env("OG_BASE_URL") or "").strip() or DEFAULT_BASE_URL).rstrip("/")
+# name only those. The older OG_API_KEY still works, so a key saved before the rename keeps working: it
+# is read per call with get_secret, from the active profile's secrets, in resolve_api_key_secret.
+
 # The catalog is public (no key). One fetch per process, on the first request that needs it; a
 # failed fetch is retried after this long, so an unreachable router costs one short wait per window.
 _CATALOG_TIMEOUT = 3.0
@@ -52,7 +46,7 @@ class _Catalog:
         self._failed_at = 0.0
 
     def load(self, base_url: str) -> dict[str, dict[str, Any]]:
-        base_url = (base_url or BASE_URL).rstrip("/")
+        base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
         with self._lock:
             if self._models and self._base_url == base_url:
                 return self._models
@@ -94,9 +88,9 @@ class ZeroGProfile(ProviderProfile):
     def resolve_api_key_secret(self) -> tuple[str, str] | None:
         # ZG_API_KEY set: None hands resolution to Hermes, which reads it. Only when it is missing does
         # the older OG_API_KEY answer; with neither, Hermes reports the missing ZG_API_KEY.
-        if (_env("ZG_API_KEY") or "").strip():
+        if (get_secret("ZG_API_KEY") or "").strip():
             return None
-        legacy = (_env("OG_API_KEY") or "").strip()
+        legacy = (get_secret("OG_API_KEY") or "").strip()
         return (legacy, "env:OG_API_KEY") if legacy else None
 
     def fetch_models(self, *, api_key: str | None = None, base_url: str | None = None, timeout: float = 8.0):
@@ -130,7 +124,7 @@ zerog = ZeroGProfile(
     description="0G Private Computer — one API key for open and frontier models, with TEE-verified options",
     signup_url="https://pc.0g.ai",
     env_vars=("ZG_API_KEY", "ZG_BASE_URL"),
-    base_url=BASE_URL,
+    base_url=DEFAULT_BASE_URL,
     auth_type="api_key",
     default_headers=_HEADERS,
     default_aux_model="glm-5.3-flash",

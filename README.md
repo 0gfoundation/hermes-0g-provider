@@ -29,8 +29,8 @@ into a conversation.
 
 `ZG_BASE_URL` points it at another 0G router, e.g. staging (`https://router-api-staging.0g.ai/v1`).
 
-Before 0.2.0 the variables were `OG_API_KEY` and `OG_BASE_URL`. Both still work; when both names
-are set, the `ZG_` one wins.
+Before 0.2.0 the variables were `OG_API_KEY` and `OG_BASE_URL`. `OG_API_KEY` still works; when
+both key names are set, `ZG_API_KEY` wins. `OG_BASE_URL` is no longer read: rename it to `ZG_BASE_URL`.
 
 ## Disclosure
 

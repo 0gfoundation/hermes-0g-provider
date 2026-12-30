@@ -6,6 +6,6 @@ author: dragon888code
 requires_hermes: ">=0.23.3"
 requires_env:
   - name: ZG_API_KEY
-    description: 0G Private API API key (sk-...); the older OG_API_KEY also works
+    description: 0G Private API key (sk-...); the older OG_API_KEY also works
     url: https://pc.0g.ai
     secret: true

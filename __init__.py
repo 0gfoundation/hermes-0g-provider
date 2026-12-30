@@ -1,4 +1,4 @@
-"""0G Private Computer provider profile: every chat model 0G's router serves, sent as OpenAI chat
+"""0G Private API provider profile: every chat model 0G's router serves, sent as OpenAI chat
 completions to https://router-api.0g.ai/v1 with a ZG_API_KEY from https://pc.0g.ai (the older
 OG_API_KEY still works)."""
 
@@ -120,8 +120,8 @@ class ZeroGProfile(ProviderProfile):
 zerog = ZeroGProfile(
     name="0g",
     aliases=("0g-pc", "zerog"),
-    display_name="0G Private Computer",
-    description="0G Private Computer — one API key for open and frontier models, with TEE-verified options",
+    display_name="0G Private API",
+    description="0G Private API — one API key for open and frontier models, with TEE-verified options",
     signup_url="https://pc.0g.ai",
     env_vars=("ZG_API_KEY", "ZG_BASE_URL"),
     base_url=DEFAULT_BASE_URL,

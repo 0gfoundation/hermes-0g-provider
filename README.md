@@ -1,7 +1,7 @@
 # hermes-0g-provider
 
 A [Hermes Agent](https://hermes-agent.nousresearch.com) model provider for
-[0G Private Computer](https://pc.0g.ai): every chat model 0G's router serves, sent as OpenAI chat
+[0G Private API](https://pc.0g.ai): every chat model 0G's router serves, sent as OpenAI chat
 completions to `https://router-api.0g.ai/v1`.
 
 ## Install
@@ -9,7 +9,7 @@ completions to `https://router-api.0g.ai/v1`.
 ```sh
 hermes plugins install 0g-provider       # from the Hermes plugin catalog, once listed
 export ZG_API_KEY=sk-...                  # an API key from https://pc.0g.ai
-hermes model                              # pick "0G Private Computer", then a model
+hermes model                              # pick "0G Private API", then a model
 ```
 
 Keep the key out of chat transcripts: set it in your shell or with `hermes model`, never paste it
